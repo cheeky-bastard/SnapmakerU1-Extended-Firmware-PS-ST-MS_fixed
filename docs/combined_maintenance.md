@@ -27,3 +27,9 @@ Visible labels use `STC` (single-tool calibration), `MS` (mixed-size nozzle fix)
 The canonical CFG is `overlays/mods/phase/96-bundled-config/root/usr/local/share/firmware-config/extended/klipper/71_phase.cfg`. Keep both auto_enable values False unless the owner explicitly requests a policy change. Retain the owner's supplied input separately; do not publish a second diverging copy. The credited guide skips manual CFG/macro creation but retains the motion tests and source attribution.
 
 Update the source-lock CFG hash, retain old unmodified-default hashes in force-cleanup.sha256 and add the new one when changing defaults. Keep the startup duplicate guard and eight config/upgrade tests. Never erase custom phase files or SAVE_CONFIG corrections. Verify inclusion in phase images, absence in the non-phase image, and the standalone release asset. Match T0's actual accelerometer before phase calibration.
+
+## Upstream phase regression gate
+
+The phase source is pinned to `d41714fe0527348d5bcfdb2019eef4f0718d3994` for Justin's merged Y-polarity fix. The dedicated ARM phase job builds the native C helper before running all six upstream phase test files, checks exactly 107 passes and both polarity cases, and publishes phase-test-results.json. Firmware builds and publication depend on that job. Keep tests unchanged and fix environmental prerequisites rather than skipping coverage.
+
+When changing the pin, update source-lock metadata, build script, source-policy/cache entries, expected phase source and the exact phase_calibrate.py hash together. The underlying MCU code may be unchanged in a host-only fix, but this builder derives its paired MCU USB/version identity from the source commit and therefore regenerates the full-image MCU payloads. Preserve and verify matching descriptors, recovery copies and hashes. Do not claim a full-image update leaves MCU bytes unchanged.

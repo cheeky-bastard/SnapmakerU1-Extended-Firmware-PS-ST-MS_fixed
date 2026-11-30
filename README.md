@@ -16,7 +16,7 @@ with our maintained independent tool calibration and mixed-nozzle print-start fi
 
 ## Y phase-calibration fix — 2026-11-30
 
-This source incorporates [Justin's merged PR #7](https://github.com/justinh-rahb/u1-klipper/pull/7) at `d41714fe0527348d5bcfdb2019eef4f0718d3994`. Y's electrical phase has opposite polarity to its travel direction; calibration now uses the correct measurement phase and correction table. Our offset/nozzle code and bundled CFGs are unchanged. The new build is gated on all 107 upstream phase tests plus the four-variant checks. Earlier releases predating this pin do not contain the fix; use the matching new release after its verification is complete.
+This source incorporates [Justin's merged PR #7](https://github.com/justinh-rahb/u1-klipper/pull/7) at `d41714fe0527348d5bcfdb2019eef4f0718d3994`. Y's electrical phase has opposite polarity to its travel direction; calibration now uses the correct measurement phase and correction table. Our offset/nozzle code and bundled CFGs are unchanged. The new build is gated on all 107 upstream phase tests plus the four-variant checks. Earlier releases predating this pin do not contain the fix. The [verified updated release](https://github.com/cheeky-bastard/SnapmakerU1-Extended-Firmware-PS-ST-MS_fixed/releases/tag/ST-MS-2.0-four-5-1) includes it; all 107 phase tests and the four-image checks passed.
 
 The fix itself is host Python only; this project's builder also regenerates the paired AT32 MCU images/USB identifiers when its source pin changes. Keep the normal backup, hardware checks and rollback process for a full image update. The package stays on stock 2.0.0.205.
 
@@ -33,7 +33,7 @@ Every variant includes **single-tool calibration and the mixed-nozzle fix**. The
 
 Phase variants require an **AT32 mainboard** and remain off until configured. The first variant retains stock MCU binaries. Remove existing phase-only configuration before switching to the non-phase image. multiACE and AFC retain their [upstream setup instructions](docs/combined_package.md#optional-filament-systems); selecting a variant does not configure external hardware automatically.
 
-Each release includes four image/checksum pairs, a shared `SHA256SUMS`, `release-index.json`, both instruction sets and one verification ZIP per variant. All four must pass CI before publication. [Four-variant downloads](https://github.com/cheeky-bastard/SnapmakerU1-Extended-Firmware-PS-ST-MS_fixed/releases/tag/ST-MS-2.0-four-3-1).
+Each release includes four image/checksum pairs, a shared `SHA256SUMS`, `release-index.json`, both instruction sets and one verification ZIP per variant. All four must pass CI before publication. [Four-variant downloads](https://github.com/cheeky-bastard/SnapmakerU1-Extended-Firmware-PS-ST-MS_fixed/releases/tag/ST-MS-2.0-four-5-1).
 
 Boot-screen and Firmware Config profile labels use the same descriptive feature names: `STC` means single-tool calibration and `MS` means the mixed-size nozzle fix. The build/version labels contain no username.
 
@@ -56,9 +56,9 @@ The calibration commands appear as macro buttons in Mainsail/Fluidd. In Mainsail
 
 ## Verified four-variant release
 
-The [bundled-config four-build CI run](https://github.com/cheeky-bastard/SnapmakerU1-Extended-Firmware-PS-ST-MS_fixed/actions/runs/44659719706) passed **64 calibration regressions, eight nozzle checks, six packed native/config checks and eight bundled-CFG/default/upgrade checks per variant**, plus original-container round trips and the applicable phase, stock-MCU, AFC and multiACE checks. The three phase builds contain the exact disabled `71_phase.cfg`; the non-phase build excludes it. Public image checksums, CFG asset and per-variant records are verified.
+The [Y-calibration-fix build](https://github.com/cheeky-bastard/SnapmakerU1-Extended-Firmware-PS-ST-MS_fixed/actions/runs/46512109835) passed **all 107 upstream phase tests**, including both electrical-polarity regressions. Each of the four variants also passed **64 calibration regressions, eight nozzle checks, eight bundled-CFG/upgrade checks and six packed native/config hashes**, plus its applicable phase/stock-MCU, AFC, multiACE and container checks. The exact corrected `phase_calibrate.py` hash was verified in all three phase images. Both CFG bytes and our tool-offset/nozzle payloads are unchanged.
 
-[Download the four-variant release with bundled 71_phase.cfg](https://github.com/cheeky-bastard/SnapmakerU1-Extended-Firmware-PS-ST-MS_fixed/releases/tag/ST-MS-2.0-four-3-1). It includes **22 assets**, including the standalone CFG and both instruction sets. Build source: `80992cb1ed2ffd4994af778e0be4fa4124ec5564`. Actual printer acceptance remains pending; no printer was changed by this work.
+[Download the Y-calibration-fix release](https://github.com/cheeky-bastard/SnapmakerU1-Extended-Firmware-PS-ST-MS_fixed/releases/tag/ST-MS-2.0-four-5-1). Its **23 assets** include the four images/checksums, both CFGs, per-variant verification bundles and `phase-test-results.json`. Firmware source: `d09c8c8ff6cea412c52e5871b20a7fd1b95d8b42`; phase source: `d41714fe0527348d5bcfdb2019eef4f0718d3994`. Public checksums and source records are verified. Actual hardware acceptance remains pending; no printer was changed.
 
 ## Earlier single-variant build
 

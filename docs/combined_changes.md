@@ -7,6 +7,10 @@
 - Update source-policy/cache/verification pins and modification notices. Preserve both CFG bytes, calibration/nozzle files and their guards, four variants, feature labels, off-by-default phase behavior and no-debug AFC persistence.
 - The fix itself is host-only. Existing build mechanics regenerate both AT32 payloads with matching USB identifiers/recovery hashes when the source pin changes; retain and rerun those integrity checks. Updated image and new calibration coefficients require their own hardware acceptance.
 
+The [Y-calibration-fix build](https://github.com/cheeky-bastard/SnapmakerU1-Extended-Firmware-PS-ST-MS_fixed/actions/runs/46512109835) passed **all 107 upstream phase tests**, including both electrical-polarity regressions. Each of the four variants also passed **64 calibration regressions, eight nozzle checks, eight bundled-CFG/upgrade checks and six packed native/config hashes**, plus its applicable phase/stock-MCU, AFC, multiACE and container checks. The exact corrected `phase_calibrate.py` hash was verified in all three phase images. Both CFG bytes and our tool-offset/nozzle payloads are unchanged.
+
+[Download the Y-calibration-fix release](https://github.com/cheeky-bastard/SnapmakerU1-Extended-Firmware-PS-ST-MS_fixed/releases/tag/ST-MS-2.0-four-5-1). Its **23 assets** include the four images/checksums, both CFGs, per-variant verification bundles and `phase-test-results.json`. Firmware source: `d09c8c8ff6cea412c52e5871b20a7fd1b95d8b42`; phase source: `d41714fe0527348d5bcfdb2019eef4f0718d3994`. Public checksums and source records are verified. Actual hardware acceptance remains pending; no printer was changed.
+
 ## 0.1.0-dev3 — 2026-11-19
 
 - Bundle the supplied `71_phase.cfg` in the three phase-capable images, using a separate `phase/96-bundled-config` overlay; the native phase source and original build mod remain unchanged. Keep both `auto_enable` values False and include PHASE_CALIBRATE_XY without an automatic save.
