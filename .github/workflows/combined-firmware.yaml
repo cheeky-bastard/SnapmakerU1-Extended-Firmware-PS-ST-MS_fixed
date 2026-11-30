@@ -34,6 +34,9 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/phase-tests"
           "$RUNNER_TEMP/phase-tests/bin/pip" install --disable-pip-version-check pytest==8.4.2 numpy==2.2.6 cffi==1.17.1 pyserial==3.5 greenlet==3.2.4 jinja2==3.1.6
 
+      - name: Build native C helper for phase tests
+        run: make -C klippy/chelper -j2
+
       - name: Test both electrical polarities and existing phase behavior
         run: |
           "$RUNNER_TEMP/phase-tests/bin/python" -B -m pytest -q \
