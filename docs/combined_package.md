@@ -1,6 +1,6 @@
 # Combined 2.0 package: installation and acceptance
 
-**Package: 0.1.0-dev3 | Updated: 2026-11-19**
+**Package: 0.1.0-dev4 | Updated: 2026-11-30**
 
 Read [Justin's complete instructions](phase_stepping.md) and [calibration work instructions](single_tool_calibration.md). Justin's guide retains his testing instructions; its manual CFG creation steps now use our bundled default. His original four-way feature split is now also offered here, with our calibration and mixed-nozzle fixes in **every** image. See the [download table](../README.md#choose-a-build).
 
@@ -10,6 +10,12 @@ Read [Justin's complete instructions](phase_stepping.md) and [calibration work i
 | `extended-phase` | `extended-cheeky_b52-phase` |
 | `extended-multiace-phase` | `extended-cheeky_b52-multiace-phase` |
 | `extended-afc-phase` | `extended-cheeky_b52-afc-phase` |
+
+## Y phase-calibration update
+
+Package 0.1.0-dev4 includes [Justin's Y electrical-polarity fix](https://github.com/justinh-rahb/u1-klipper/pull/7). `PHASE_CALIBRATE_XY` uses the corrected native command with no CFG edit. After installing, rerun the appropriate phase calibration on matching hardware, review its results and explicitly use SAVE_CONFIG only when ready to retain them. This does not recalibrate or save nozzle/tool offsets.
+
+Although the upstream code change is host-only, this full-image builder regenerates the paired AT32 binaries and their shared USB identifiers from the new pin. Flashing the full image therefore includes those refreshed MCU payloads. Actual acceptance of the updated image and coefficients remains operator-controlled.
 
 ## Before installing
 

@@ -17,7 +17,56 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  phase-regressions:
+    name: Justin phase regressions (107 tests)
+    if: github.repository == 'cheeky-bastard/SnapmakerU1-Extended-Firmware-PS-ST-MS_fixed'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - name: Checkout pinned Justin phase source
+        uses: actions/checkout@v4
+        with:
+          repository: justinh-rahb/u1-klipper
+          ref: d41714fe0527348d5bcfdb2019eef4f0718d3994
+
+      - name: Install pinned phase-test dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/phase-tests"
+          "$RUNNER_TEMP/phase-tests/bin/pip" install --disable-pip-version-check pytest==8.4.2 numpy==2.2.6 cffi==1.17.1 pyserial==3.5 greenlet==3.2.4 jinja2==3.1.6
+
+      - name: Test both electrical polarities and existing phase behavior
+        run: |
+          "$RUNNER_TEMP/phase-tests/bin/python" -B -m pytest -q \
+            test/test_phase_calibrate.py test/test_motor_harmonics.py \
+            test/test_phase_stepping.py test/test_phase_stepping_glue.py \
+            test/test_phase_u1.py test/test_phasegen.py --junitxml=phase-results.xml
+          python3 -B - <<'PY'
+          import json, pathlib, subprocess, xml.etree.ElementTree as ET
+          source = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          assert source == "d41714fe0527348d5bcfdb2019eef4f0718d3994"
+          root = ET.parse("phase-results.xml").getroot()
+          suites = list(root.iter("testsuite"))
+          tests = sum(int(s.attrib["tests"]) for s in suites)
+          assert tests == 107
+          assert all(int(s.attrib.get(k, "0")) == 0 for s in suites for k in ("failures", "errors", "skipped"))
+          names = [c.attrib["name"] for c in root.iter("testcase")]
+          polarity = [n for n in names if n.startswith("test_coherent_measurements_follow_electrical_phase[")]
+          assert len(polarity) == 2
+          pathlib.Path("phase-test-results.json").write_text(json.dumps({"source_commit": source, "tests": tests, "failures": 0, "errors": 0, "skipped": 0, "polarity_tests": polarity}, indent=2) + "\n")
+          print("All 107 Justin phase tests passed, including both electrical-polarity regressions")
+          PY
+
+      - name: Upload phase regression evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-regressions-${{ github.run_number }}-${{ github.run_attempt }}
+          path: |
+            phase-results.xml
+            phase-test-results.json
+          if-no-files-found: error
+
   build:
+    needs: phase-regressions
     if: github.repository == 'cheeky-bastard/SnapmakerU1-Extended-Firmware-PS-ST-MS_fixed'
     strategy:
       fail-fast: false
@@ -88,9 +137,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            tmp/cache/u1-phase-8825a2c8b547913e80aed9bce1e9021f9de38594/.git
+            tmp/cache/u1-phase-d41714fe0527348d5bcfdb2019eef4f0718d3994/.git
             tmp/cache/gcc-arm-none-eabi-10.3-2021.10-*.tar.bz2
-          key: phase-source-toolchain-${{ runner.os }}-${{ runner.arch }}-8825a2c8-10.3-2021.10
+          key: phase-source-toolchain-${{ runner.os }}-${{ runner.arch }}-d41714fe-10.3-2021.10
 
       - name: Verify the combined 2.0 source policy
         run: |
@@ -101,7 +150,7 @@ jobs:
           assert __import__("os").environ["BUILD_PROFILE"] in {v["profile"] for v in lock["variants"]}
           assert "FIRMWARE_VERSION=2.0.0\n" in pathlib.Path("vars.mk").read_text()
           assert lock["phase_auto_enabled"] is False
-          assert lock["justin_klipper_commit"] == "8825a2c8b547913e80aed9bce1e9021f9de38594"
+          assert lock["justin_klipper_commit"] == "d41714fe0527348d5bcfdb2019eef4f0718d3994"
           print("Combined profile remains on 2.0 with pinned optional phase stepping")
           PY
 
@@ -252,7 +301,7 @@ jobs:
 
   publish:
     name: Publish all four verified variants
-    needs: build
+    needs: [phase-regressions, build]
     if: github.repository == 'cheeky-bastard/SnapmakerU1-Extended-Firmware-PS-ST-MS_fixed'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
@@ -269,8 +318,23 @@ jobs:
           path: release-input
           merge-multiple: false
 
+      - name: Download phase regression evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: phase-regressions-${{ github.run_number }}-${{ github.run_attempt }}
+          path: phase-regression-evidence
+
       - name: Verify and assemble all four downloads
-        run: python3 -B tools/assemble_variant_release.py release-input release-assets
+        run: |
+          python3 -B tools/assemble_variant_release.py release-input release-assets
+          python3 -B - <<'PY'
+          import json, pathlib
+          result = json.loads(pathlib.Path("phase-regression-evidence/phase-test-results.json").read_bytes())
+          lock = json.loads(pathlib.Path("combined-source-lock.json").read_bytes())
+          assert result["source_commit"] == lock["justin_klipper_commit"]
+          assert result["tests"] == 107 and result["failures"] == result["errors"] == result["skipped"] == 0
+          pathlib.Path("release-assets/phase-test-results.json").write_text(json.dumps(result, indent=2) + "\n")
+          PY
 
       - name: Publish personal four-variant prerelease
         env:
@@ -290,13 +354,15 @@ jobs:
           | U1_extended-multiACE-PhaseStep-STC-MS_2.0_upgrade.bin | Extended + our fixes + multiACE + phase stepping |
           | U1_extended-AFC-PhaseStep-STC-MS_2.0_upgrade.bin | Extended + our fixes + AFC + phase stepping |
 
-          Phase variants require an AT32 mainboard and remain off until configured. The non-phase build retains stock MCU binaries; remove existing phase-only configuration before switching to it. AFC and multiACE retain their upstream setup/activation procedures; inclusion does not configure external hardware automatically.
+          Phase variants require an AT32 mainboard and remain off until configured. The polarity fix itself changes host Python only. This builder regenerates the paired AT32 images and their shared USB identifiers from the new pin, so these full firmware images include refreshed MCU payloads; their pairing and recovery hashes are verified. The non-phase build retains stock MCU binaries; remove existing phase-only configuration before switching to it. AFC and multiACE retain their upstream setup/activation procedures; inclusion does not configure external hardware automatically.
 
           The three phase variants now bundle extended/klipper/71_phase.cfg with both auto_enable values False and the PHASE_CALIBRATE_XY button. Skip hand-creating phase.cfg or its macro. Existing active phase sections/custom files are preserved; review 71_phase.cfg.default when applicable. Match T0's actual accelerometer before calibration. The non-phase image excludes this config; customized phase files and SAVE_CONFIG entries require explicit review before rollback. The standalone 71_phase.cfg asset cannot add phase support to a non-phase image.
 
+          This release includes Justin's merged PR #7 (d41714f), fixing Y phase calibration to follow electrical polarity. The dedicated phase job passes all 107 upstream tests, including both polarity regressions; phase-test-results.json is attached.
+
           All four must pass 64 calibration regressions, eight actual nozzle checks, six packed native/config checks and container round trips before this release can publish. Phase variants additionally verify target-image helper loading and packed MCU/host/recovery pairing. The non-phase build verifies unchanged stock MCU payloads and absence of phase host support. The AFC variant permits only the existing one-line extruder-name error-to-warning change outside calibration logic; its exact final hash is separately checked. AFC source is pinned in combined-source-lock.json.
 
-          Justin's unchanged guide is PHASE_STEPPING.md; WORK_INSTRUCTIONS.md covers our macro buttons and Mainsail grouping. Read TESTING.md, verify the chosen image checksum and obtain verified configuration/calibration/native backups before installing. Each variant has its own verification ZIP and release-index entry. Hardware acceptance of these combinations is pending. No debug/factory mode or upstream PR is involved; 2.1 remains separate.
+          Justin's credited guide with bundled-config setup is PHASE_STEPPING.md; WORK_INSTRUCTIONS.md covers our macro buttons and Mainsail grouping. Read TESTING.md, verify the chosen image checksum and obtain verified configuration/calibration/native backups before installing. Each variant has its own verification ZIP and release-index entry. Hardware acceptance of these combinations is pending. No debug/factory mode or upstream PR is involved; 2.1 remains separate.
           NOTES
           printf '\nBuild source: `%s`\n' "$GITHUB_SHA" >> "$notes_file"
           gh release create "$tag" release-assets/* --repo "$GH_REPO" --target "$GITHUB_SHA" \

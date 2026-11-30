@@ -1,6 +1,6 @@
 # Snapmaker U1: phase stepping, single-tool calibration and mixed nozzles
 
-**Package: 0.1.0-dev3 | Firmware base: 2.0.0.205 | Updated: 2026-11-19**
+**Package: 0.1.0-dev4 | Firmware base: 2.0.0.205 | Updated: 2026-11-30**
 
 Personal experimental firmware maintained by [cheeky-bastard](https://github.com/cheeky-bastard).
 This package combines [Justin's phase-stepping work](https://github.com/justinh-rahb/SnapmakerU1-Extended-Firmware/tree/feat/u1-phase-stepping)
@@ -13,6 +13,12 @@ with our maintained independent tool calibration and mixed-nozzle print-start fi
 - [Combined installation and testing](docs/combined_package.md) explains this image, what remains off by default, acceptance and rollback.
 - [Experimental builds and checksums](https://github.com/cheeky-bastard/SnapmakerU1-Extended-Firmware-PS-ST-MS_fixed/releases).
 - [Build checks](https://github.com/cheeky-bastard/SnapmakerU1-Extended-Firmware-PS-ST-MS_fixed/actions/workflows/combined-firmware.yaml).
+
+## Y phase-calibration fix — 2026-11-30
+
+This source incorporates [Justin's merged PR #7](https://github.com/justinh-rahb/u1-klipper/pull/7) at `d41714fe0527348d5bcfdb2019eef4f0718d3994`. Y's electrical phase has opposite polarity to its travel direction; calibration now uses the correct measurement phase and correction table. Our offset/nozzle code and bundled CFGs are unchanged. The new build is gated on all 107 upstream phase tests plus the four-variant checks. Earlier releases predating this pin do not contain the fix; use the matching new release after its verification is complete.
+
+The fix itself is host Python only; this project's builder also regenerates the paired AT32 MCU images/USB identifiers when its source pin changes. Keep the normal backup, hardware checks and rollback process for a full image update. The package stays on stock 2.0.0.205.
 
 ## Choose a build
 

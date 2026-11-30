@@ -13,7 +13,7 @@ def verify(profile):
     packed = Path('tmp/calibration-verification')
     image = packed / 'rk-unpacked/rootfs.img'
     built = Path('tmp/firmware/rootfs')
-    expected_source = '8825a2c8b547913e80aed9bce1e9021f9de38594'
+    expected_source = 'd41714fe0527348d5bcfdb2019eef4f0718d3994'
     lock = json.loads(Path('combined-source-lock.json').read_bytes())
     assert lock['justin_klipper_commit'] == expected_source
     assert lock['firmware_line'] == '2.0'
@@ -118,7 +118,10 @@ def verify(profile):
     for module in ('phase_stepping', 'phase_calibrate', 'phase_limits',
                    'motor_kinematics', 'motor_harmonics'):
         name = host + 'extras/' + module + '.py'
-        compile(read(name), name, 'exec')
+        module_data = read(name)
+        if module == 'phase_calibrate':
+            assert hashlib.sha256(module_data).hexdigest() == lock['phase_calibrate_sha256']
+        compile(module_data, name, 'exec')
     read('home/lava/klipper/scripts/graph_motor_harmonics.py')
     Path('firmware/phase-build.json').write_bytes(metadata_bytes)
     Path('firmware/phase-payload-sha256.txt').write_text('\n'.join(sorted(set(records))) + '\n')

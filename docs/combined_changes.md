@@ -1,5 +1,12 @@
 # Combined package change record
 
+## 0.1.0-dev4 — 2026-11-30
+
+- Advance only the phase-source pin from `8825a2c` to `d41714f`, Justin's merged PR #7, fixing Y calibration measurement and correction-table polarity. Stock 2.0.0.205, the packaging source base, AFC pin and other mods remain unchanged.
+- Add the 107-test upstream phase suite as a required pre-build job, including the two electrical-polarity cases. Publish phase-test-results.json and check the corrected phase_calibrate.py SHA-256 from all three packed phase images.
+- Update source-policy/cache/verification pins and modification notices. Preserve both CFG bytes, calibration/nozzle files and their guards, four variants, feature labels, off-by-default phase behavior and no-debug AFC persistence.
+- The fix itself is host-only. Existing build mechanics regenerate both AT32 payloads with matching USB identifiers/recovery hashes when the source pin changes; retain and rerun those integrity checks. Updated image and new calibration coefficients require their own hardware acceptance.
+
 ## 0.1.0-dev3 — 2026-11-19
 
 - Bundle the supplied `71_phase.cfg` in the three phase-capable images, using a separate `phase/96-bundled-config` overlay; the native phase source and original build mod remain unchanged. Keep both `auto_enable` values False and include PHASE_CALIBRATE_XY without an automatic save.

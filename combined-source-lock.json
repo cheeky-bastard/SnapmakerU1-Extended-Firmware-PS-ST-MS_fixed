@@ -1,13 +1,13 @@
 {
-  "package_version": "0.1.0-dev3",
-  "updated": "2026-11-19",
+  "package_version": "0.1.0-dev4",
+  "updated": "2026-11-30",
   "firmware_line": "2.0",
   "stock_firmware": "2.0.0.205",
   "paxx_2_0_commit": "2c80e3dc495fdf724bc53c5c35c875010ee1668f",
   "calibration_build_commit": "3953fdb6748fa80b278f42ff1456de18abe379c4",
   "calibration_docs_commit": "a8efd8f02ccc2911a2eb7ca5d3b09b59837d28a8",
   "justin_firmware_commit": "e64c63669b8f6802871147561f4a1d9d7c94ab10",
-  "justin_klipper_commit": "8825a2c8b547913e80aed9bce1e9021f9de38594",
+  "justin_klipper_commit": "d41714fe0527348d5bcfdb2019eef4f0718d3994",
   "phase_auto_enabled": false,
   "required_mainboard": "AT32 for phase variants; non-phase uses stock MCU payloads",
   "update_policy": "Stay on stock 2.0.0.205; review compatible fixes explicitly. Never auto-merge Paxx develop 2.1.",
@@ -57,5 +57,8 @@
     "source_body_sha256": "de87e388dc4809b7ca4d7ba52ce7f6ee38da0ac00c0e5f9f94d2f4c13b8acac3",
     "auto_enable": false,
     "variants": "phase-capable only"
-  }
+  },
+  "phase_calibrate_sha256": "bcc3f0ba487572e667a1835a6e0c4f07905a275237b984fa8a237e87c479a239",
+  "phase_calibration_fix_pr": "https://github.com/justinh-rahb/u1-klipper/pull/7",
+  "phase_regression_tests": 107
 }

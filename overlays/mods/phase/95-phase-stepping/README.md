@@ -2,7 +2,7 @@
 
 Build profile: `extended-phase` (also combinable, e.g. `extended-multiace-phase`),
 based on paxx12 `1e702da` and stock 2.0.0.205. The source is pinned to `justinh-rahb/u1-klipper` commit
-`8825a2c8b547913e80aed9bce1e9021f9de38594`; the fork's main branch is unused.
+`d41714fe0527348d5bcfdb2019eef4f0718d3994`; the fork's main branch is unused.
 
 The mod enables the mainboard's 20 kHz backend, with coil writes sent by DMA
 on every bus each tick, and installs matching host modules, a rebuilt aarch64 C helper, recovery copies and metadata. It
@@ -23,3 +23,7 @@ The MCU images need GNU Arm 10.3-2021.10, the stock U1 compiler. Set
 ARM's aarch64 or x86_64 release into the download cache and checks its SHA-256.
 Validated on a U1 (homing, motors off, tool changes, emergency stop, prints).
 No flashing command is part of this mod.
+
+## Combined-fork pin update — 2026-11-30
+
+The combined fork pins Justin's merged Y phase-calibration polarity fix ([PR #7](https://github.com/justinh-rahb/u1-klipper/pull/7)). The upstream delta changes only phase_calibrate.py and its regression tests. The builder retains its paired-MCU/version mechanism; a new pin regenerates the USB identifiers even though the MCU control code is unchanged. The separate `96-bundled-config` overlay supplies the disabled-by-default 71_phase.cfg in this combined package. Normal/debug-free operation and 2.0 separation remain unchanged.
