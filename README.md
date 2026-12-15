@@ -1,76 +1,79 @@
-# Custom Snapmaker U1 Firmware
+# Snapmaker U1 Extended Firmware — calibration package 2.2.0
 
-[![Latest Release](https://img.shields.io/github/v/release/paxx12/SnapmakerU1)](https://github.com/paxx12/SnapmakerU1/releases/latest)
-[![Pre-release](https://img.shields.io/github/v/release/paxx12/SnapmakerU1?include_prereleases&label=pre-release)](https://github.com/paxx12/SnapmakerU1/releases)
+**Package: 0.2.0-dev1 | Updated: 2026-12-14 | Status: experimental port**
 
-This project builds custom firmware for the Snapmaker U1 3D printer,
-enabling debug features like SSH access and adding additional capabilities.
+This `2.2.0` branch combines Paxx Extended Firmware with independent tool
+calibration and the mixed-nozzle print-start fix. It starts from Paxx
+`1721d0f95fc73fccba9a3cbe8dbccb5b8fd2924d` and stock **2.2.0.262 beta**.
+The existing [`develop` branch](../../tree/develop) and its 2.0 releases stay separate.
 
-This is an independent project and is not affiliated with Snapmaker.
+**Snapmaker's stock motor compensation is retained.** This branch does not
+install Justin's phase implementation, rebuild MCU binaries, bundle
+`71_phase.cfg`, or add `PHASE_CALIBRATE_XY`. Use the stock touchscreen's
+**Settings → Device Calibration → Motor Vibration Compensation** routine.
 
-> **Warning**: While installing custom firmware does not automatically void the product warranty, any damage caused by or attributable to the installation or use of custom firmware is not covered under warranty. Use at your own risk. See [Snapmaker Terms of Use](https://www.snapmaker.com/terms-of-use) for details.
->
-> Custom firmware is intended for users with appropriate technical knowledge. Ensure you understand the implications before proceeding.
+## Features
 
-## Download
+| Macro button | Behavior |
+| --- | --- |
+| `CALIBRATE_TOOL_1`, `CALIBRATE_TOOL_2`, `CALIBRATE_TOOL_3` | Clean the reference and selected tool, measure their correction and save only the selected tool |
+| `CALIBRATE_TOOL_0` | Show a web UI warning directing the operator to stock full calibration |
+| `CLEAN_AND_VALIDATE_OFFSETS` | Clean all four tools, measure the ring and compare all six pairs against configurable XYZ tolerances; save nothing |
+| `OFFSET_CONTINUE` | Advance after manual nozzle cleaning or PEI plate removal |
+| `OFFSET_ABORT` | Exit a waiting custom cycle; cannot undo a completed save |
 
-Get the latest pre-built firmware from [Releases](https://github.com/paxx12/SnapmakerU1/releases).
+These are macro buttons in Mainsail/Fluidd. In Mainsail, add the seven buttons
+to a **Tool Calibration** macro group with **Standby** visibility. Follow the
+[work instructions](docs/single_tool_calibration.md), including each manual confirmation.
 
-## Documentation
+Independent saves retain the shared reference. Stock full calibration retires
+that reference and restores normal centering. The mixed-nozzle fix removes only
+the faulty print-start diameter comparison; actual nozzle sizes and remaining
+material/volume checks are retained. CFG 0.1.2 uses stock 2.2's advanced ring
+probe wrapper to suspend and restore motor compensation around probing.
 
-See [User Documentation](https://snapmakeru1-extended-firmware.pages.dev/) for features, installation instructions, and usage guides.
+## Builds
 
-## Building from Source
+| Image | Contents |
+| --- | --- |
+| `U1_extended-STC-MS_2.2.0_upgrade.bin` | Extended + independent calibration + mixed-nozzle fix; stock motor compensation |
+| `U1_extended-AFC-STC-MS_2.2.0_upgrade.bin` | Same, with the pinned optional AFC add-on and normal reboot persistence |
 
-**Source repositories:**
-- GitHub: [https://github.com/paxx12](https://github.com/paxx12)
-- Codeberg: [https://codeberg.org/paxx12-snapmaker-u1](https://codeberg.org/paxx12-snapmaker-u1)
+Builds and verification records are available from the successful runs of
+[the 2.2 workflow](../../actions/workflows/combined-firmware-2.2.yaml?query=branch%3A2.2.0).
+An image passing CI still needs printer acceptance. Read the
+[installation and acceptance procedure](docs/combined_package.md) first.
 
-See [Building from Source](docs/development.md) for instructions on building custom firmware using Docker.
+**multiACE 2.00 is not compatible with this calibration mod as supplied.**
+Enabling it mounts its own `extruder.py`, removes independent-save support and
+uses a different offset frame. This branch blocks that combined build instead
+of publishing an image that loses the mod when multiACE is enabled. The
+upstream multiACE files remain available separately; no combined multiACE image
+is offered. See the [compatibility review](docs/compatibility_2_2_0.md).
 
-## Dependent projects
+## Upgrading from the 2.0 phase package
 
-- [v4l2-mpp](https://github.com/paxx12/v4l2-mpp) - Hardware-accelerated camera stack with WebRTC streaming, V4L2 controls, and settings persistence
-- [screen-apps](https://github.com/paxx12/screen-apps) - U1 touchscreen applications and UI components
-- [prometheus-klipper-exporter](https://github.com/scross01/prometheus-klipper-exporter) - Prometheus metrics exporter for Klipper
-- [snapmaker-u1-timelapse-recovery](https://github.com/horzadome/snapmaker-u1-timelapse-recovery) - Tool to recover corrupted timelapse videos
-- [rockchip-linux/kernel](https://github.com/rockchip-linux/kernel) - Rockchip kernel source for building additional kernel modules
+Back up configuration, native files and calibration data first. Review and
+remove Justin-only phase sections/configuration before using this branch.
+The exact unmodified packaged `71_phase.cfg` is retired through Paxx's checksum
+cleanup. Customized files and `SAVE_CONFIG` corrections are preserved, so the
+operator must review those explicitly. Justin's corrections are not converted
+to Snapmaker's table format. Use stock motor calibration after the update.
 
-## Community
+The exact unmodified calibration CFG 0.1.1 is refreshed to 0.1.2. Customized
+calibration CFGs survive and receive a `.default` copy; compare and update them
+before testing. Keep a verified backup and the previous working firmware for rollback.
 
-Join the [Snapmaker Discord](https://discord.com/invite/snapmaker-official-1086575708903571536) and visit the **#u1-printer** channel to connect with other users using the custom firmware, share experiences, and get help.
+## Maintenance and attribution
 
-## Issues
+See [the source lock](combined-source-lock.json), [changed files](docs/combined_changes.md)
+and [maintenance instructions](docs/combined_maintenance.md). Only this branch
+tracks the reviewed 2.2 base. No printer or upstream repository is modified by
+the build workflow. Debug and factory modes are not used.
 
-For bug reports, please validate the issue against Stock Firmware first before creating a bug report. This helps determine if the issue is specific to the custom firmware or exists in the stock firmware as well.
-
-This repository does not accept feature requests or support issues in general. Pull Requests are the desired way to propose new changes and may be accepted after review.
-
-## Contact
-
-For inquiries about the firmware, contact: paxx12dev@gmail.com
-
-## Support
-
-If you find this project useful and would like to support its development:
-
-[![Buy Me A Coffee](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://buymeacoffee.com/paxx12)
-
-🖨️ **Buy a Snapmaker U1** — ordering via the link below supports this project. Optionally use code `PAXX12CUSTOM` for $20 off, or any other discount you find online:
-
-  * EU store: [https://snapmaker-eu.myshopify.com?ref=paxx12](https://snapmaker-eu.myshopify.com?ref=paxx12)
-  * US store: [https://snapmaker-us.myshopify.com?ref=paxx12](https://snapmaker-us.myshopify.com?ref=paxx12)
-  * Global store: [https://test-snapmaker.myshopify.com?ref=paxx12](https://test-snapmaker.myshopify.com?ref=paxx12)
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for information about contributing to this project.
-
-See [HEROES.md](HEROES.md) for contributors who made significant contributions to each release.
-
-## License
-
-The main project is licensed under the GNU General Public License v3.0
-(GPL-3.0). See [LICENSE](LICENSE) for details.
-
-For licensing information about individual tools and dependencies, see their respective directories.
+Based on [Paxx Extended Firmware](https://github.com/paxx12-snapmaker-u1/SnapmakerU1-Extended-Firmware),
+Snapmaker U1 Klipper and the project's earlier independent-calibration work.
+Justin's phase work remains credited and available on our 2.0 branch; it is not
+installed by this branch. The current [upstream README](README.upstream.md),
+[GPL-3.0 license](LICENSE) and [modification notices](NOTICE.combined.md) are retained.
+Independent maintenance does not imply endorsement by upstream authors.

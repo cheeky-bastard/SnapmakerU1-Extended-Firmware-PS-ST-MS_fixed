@@ -19,6 +19,7 @@ concurrency:
 
 jobs:
   custom-firmware-build:
+    if: github.repository == 'paxx12-snapmaker-u1/SnapmakerU1-Extended-Firmware'
     runs-on: ubuntu-24.04-arm
     permissions:
       contents: write
@@ -133,7 +134,7 @@ jobs:
 
           const changelog = includedPrs.length > 0
             ? includedPrs.map(pr => `- #${pr.number}: ${pr.title} (@${pr.author})`).join('\n')
-            : '- No changes queued yet — `develop` matches the last release.';
+            : '- No changes queued yet â€” `develop` matches the last release.';
 
           const template = fs.readFileSync('RELEASE.dev.md', 'utf8');
           fs.writeFileSync('RELEASE.dev.md', template.replace('<!-- CHANGELOG_PLACEHOLDER -->', changelog));

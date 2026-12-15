@@ -3,9 +3,6 @@
 name: Assess combined firmware port to 2.2.0
 
 on:
-  push:
-    branches: ['2.2.0']
-    paths: ['.github/workflows/assess-combined-2.2.yaml']
   workflow_dispatch:
 
 permissions:

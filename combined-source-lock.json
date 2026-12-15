@@ -1,0 +1,88 @@
+{
+  "package_version": "0.2.0-dev1",
+  "updated": "2026-12-14",
+  "firmware_line": "2.2.0",
+  "stock_firmware": "2.2.0.262",
+  "paxx_2_0_commit": "2c80e3dc495fdf724bc53c5c35c875010ee1668f",
+  "calibration_build_commit": "3953fdb6748fa80b278f42ff1456de18abe379c4",
+  "calibration_docs_commit": "a8efd8f02ccc2911a2eb7ca5d3b09b59837d28a8",
+  "justin_firmware_commit": "e64c63669b8f6802871147561f4a1d9d7c94ab10",
+  "update_policy": "2.2.0 branch only; retain stock motor compensation. Review each upstream update and source hash before building.",
+  "variants": [
+    {
+      "id": "extended",
+      "profile": "extended-cheeky_b52",
+      "afc": false,
+      "image": "U1_extended-STC-MS_2.2.0_upgrade.bin",
+      "display_name": "extended-STC-MS"
+    },
+    {
+      "id": "extended-afc",
+      "profile": "extended-cheeky_b52-afc",
+      "afc": true,
+      "image": "U1_extended-AFC-STC-MS_2.2.0_upgrade.bin",
+      "display_name": "extended-AFC-STC-MS"
+    }
+  ],
+  "afc_source_commit": "5ea84ea6fab75b9b49db090f309154d1e52272bb",
+  "afc_extruder_sha256": "e793e0790f4c50127344490c258456d7364d1f613a875e7271185f4b6a91d89e",
+  "afc_installer_baseline_sha256": "39c4c793b8ee3e9a6eafcd78e83ce246c64265c3dbb8993ed4b1fa4c54f19d6d",
+  "afc_installer_modified_sha256": "c6f8a27832638d12cce676da75649975f1523b95bbaee9230193a79888d96d21",
+  "afc_persistence": "Normal Paxx startup hook, no debug persistence",
+  "paxx_2_2_commit": "1721d0f95fc73fccba9a3cbe8dbccb5b8fd2924d",
+  "stock_sha256": "6e892f47564f5b08a43d0ba4c90fa380e43f283fbfa12d1a2767418252dcdcb5",
+  "motion_implementation": "Snapmaker stock 2.2 phase stepping; stock MCU payloads",
+  "native_version": "0.2.1-dev1",
+  "macro_version": "0.1.2",
+  "nozzle_version": "0.1.2",
+  "historical_2_0_commit": "2ad11c674c6b07abfa5b3ab706f06e0bfad60dec",
+  "multiace": {
+    "version": "2.00",
+    "sha256": "7e1ca6ee30b4128ecd7cdef4456de89cb303ccdf73992af931b7efd06d12698f",
+    "combined_status": "blocked: provider replaces independent-save support and changes offset frame"
+  },
+  "native_files": [
+    {
+      "path": "klippy/kinematics/extruder.py",
+      "baseline_sha256": "9107f1a44a3d9131daa916a31afcbaadcdf686c6a513ec3c5e4b59d7a809d1d6",
+      "modified_sha256": "1edd4812880e46366d0a20446b2d650037980e3abecae0f2fc75f78ee49127a9"
+    },
+    {
+      "path": "klippy/extras/extruder_config_bak.py",
+      "baseline_sha256": "56be84ec9b7f30cfa496e86591fe5e767ce79d716fd93fdf112dabc25001e5da",
+      "modified_sha256": "4191b1df2f750572e9274f849de8129adbccb4ef8266d2805665aa4dabb303db"
+    },
+    {
+      "path": "klippy/extras/probe_inductance_coil.py",
+      "baseline_sha256": "5101985efaf803a44845d1cc868a6e2f63bece6ee8a4ef32a5dab624def564c7",
+      "modified_sha256": "7a0458423c171b551dff328a8d9bc74bf398626a578db0afa76cc34b7eb3f71c"
+    },
+    {
+      "path": "klippy/extras/print_task_config.py",
+      "baseline_sha256": "7136fa5a4c5a09533f9f2b765c3c17bcfbb9d63fe43eb108679fc1eb4f088004",
+      "modified_sha256": "c922593fdb0faa7fac6b640b0171a654ed9b1601cd5b45adb7f2fe56a3bae2ab"
+    }
+  ],
+  "queuefile_sha256": "fce61a3256e376b566b8676c8b95f9c3082846881995af8cb0369af581938157",
+  "macro_sha256": "d90258c0d328c6b73ea7abb8fb2de93b783ad686a8c3922860a6959b16bc9c56",
+  "stock_preserved_files": {
+    "home/lava/klipper/klippy/extras/phase_stepping.py": "d351e6431f035099d68f2400ff551a43f07882b16d6b4af60087f52437108181",
+    "home/lava/klipper/klippy/extras/phase_stepping_calibrate.py": "1991b7406f99e5a05c514becc97d0b4e2fa039c06765892bb8b171185741a003",
+    "home/lava/klipper/klippy/extras/phase_stepping_dft.py": "c29cd469e4e6bdaba30431a1a3ebe63a8ac0789b46bcb7fc18da8af7feb485a5",
+    "home/lava/klipper/klippy/extras/phase_stepping_scan.py": "a3370f5eb0c866cc801ae18bb28e5c6134deee8e55859f728e238b6351c6257e",
+    "home/lava/firmware_MCU/at32f403a.bin": "1d0e3097320cc0651a67eefc6ee8ef61a285704740d77fd52dbb5cd0e44910e6",
+    "home/lava/firmware_MCU/at32f415.bin": "0286e98fef674e4f64487c22532315e120f8e7b38c3ffcfa08e95ad63d5045b3",
+    "home/lava/firmware_MCU/gd32h757.bin": "7992c8c0479ab10234f13ca216771258685bf5cc2d62d04133912cd2ec0effc9",
+    "home/lava/firmware_MCU/md5sum.txt": "3a451532123655aee26d0cf5dc8f32ab440c937b6cc083f01db11866744db411",
+    "home/lava/firmware_MCU/VERSION": "9b35ae4501dae89be0d577e384ec85a469658a26d0f1a188f21eeb80b5e0ed57",
+    "home/lava/klipper/klippy/stepper.py": "6225655293d7bb2acc8200606e58ee7b2747b6dbcbb56395e5ff52286b906569",
+    "home/lava/klipper/klippy/chelper/c_helper.so": "2f60df2f2921d0989c73eb4601c1dd937b5a4c8dc4f0106bf8d696e0d45cdcb7"
+  },
+  "paxx_motion_files": {
+    "home/lava/klipper/klippy/toolhead.py": "08eb8e76c9a1d0b940a06d1e95110965ef6a815484f6a5485a142f84f597ab5b",
+    "home/lava/klipper/klippy/chelper/__init__.py": "48a016538083e273076b40f3e2b24e7da6f1b68e125cfde4c55443f9c65a5e56",
+    "home/lava/klipper/klippy/mcu.py": "a56250ebfec235d3188f696526b260cc06aac6484c74597e4c5a7ccaf4ebfe71",
+    "home/lava/origin_printer_data/config/printer.cfg": "4976b2e414e3658c3144bec7cecdfba626626828f95c8a7b9b5745e18542a9f9",
+    "home/lava/origin_printer_data/config/printer_v2.cfg": "1ba5f803aac8aca0471990da10c122f6d2a29015159467eb8b47fe2c16f17480"
+  }
+}
