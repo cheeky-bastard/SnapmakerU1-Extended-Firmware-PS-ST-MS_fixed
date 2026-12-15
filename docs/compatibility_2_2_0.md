@@ -31,9 +31,33 @@ overlay, MCU rebuild, helper replacement and `71_phase.cfg` are omitted.
 | multiACE 2.00 | Incompatible when activated: its bind-mounted `extruder.py` removes independent-save support and replaces the centered frame with a T0-relative frame. Block the combined profile |
 | Existing CFG migration | Replace only exact packaged CFGs. Preserve customized files; require operator review of legacy phase sections and corrections |
 
-The base and AFC profiles must pass the branch's complete build and packed
-verification before use. Source review and syntax/AST checks do not establish
-physical calibration or print behavior. Earlier 2.0 test counts are historical.
+## Automated results
+
+The [2.2 build](https://github.com/cheeky-bastard/SnapmakerU1-Extended-Firmware-PS-ST-MS_fixed/actions/runs/49441134676)
+completed successfully for both profiles, from source
+`25e048f76fdc756e5efcf421a18a25d423144ea5`.
+
+| Check | Result |
+| --- | --- |
+| Base and AFC full image builds | Both passed; patches applied with fuzz disabled |
+| Original firmware container tests | Passed in both jobs |
+| Mixed-nozzle validation | All eight inherited checks passed in each build |
+| Native payload and function scope | Packed hashes and permitted AST changes verified; stock phase probing wrapper and unrelated methods preserved |
+| Stock motion payload | Eleven stock files and five pinned Paxx motion/config files verified from the packed image |
+| MCU payloads | AT32 mainboard/toolhead, GD32, descriptor, header and extension data remain stock byte-for-byte; recovery copies also verified |
+| CFG migration | Current macro hash and old exact-default cleanup entries verified |
+| AFC normal persistence | Four file-boundary tests passed; exact installer adaptation and packed startup helpers verified |
+| Offline macro/source review | Three exact native patches, unchanged independent algorithms, unchanged stock maintenance branch and all 19 macro templates checked |
+
+Artifact names are `combined-2.2-extended-6-1` and
+`combined-2.2-extended-afc-6-1`. Each contains its image/checksum, build identity,
+source lock, `verification.json`, payload hashes and instructions. Read the
+current branch instructions for documentation corrections made after this
+build; firmware payloads and source lock are unchanged.
+
+Source review and syntax/AST checks do not establish physical calibration or
+print behavior. Earlier 2.0 test counts are historical. No 2.2 printer has been
+flashed or operated as part of this work.
 
 multiACE remains in the upstream source tree for provenance and separate
 use, but no combined calibration/multiACE image is produced. A provider-specific

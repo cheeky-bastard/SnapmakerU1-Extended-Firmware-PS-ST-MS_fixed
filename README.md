@@ -44,6 +44,15 @@ Builds and verification records are available from the successful runs of
 An image passing CI still needs printer acceptance. Read the
 [installation and acceptance procedure](docs/combined_package.md) first.
 
+The [verified 2.2 build](https://github.com/cheeky-bastard/SnapmakerU1-Extended-Firmware-PS-ST-MS_fixed/actions/runs/49441134676)
+passed both full builds, container tests, eight nozzle checks per image,
+native hash/scope checks and stock motion/MCU preservation checks. AFC also
+passed its four persistence/collision checks. Its artifacts are
+`combined-2.2-extended-6-1` and `combined-2.2-extended-afc-6-1`, built from
+`25e048f76fdc756e5efcf421a18a25d423144ea5`. Firmware payloads and the source lock
+are unchanged by subsequent documentation corrections. Physical 2.2 acceptance
+is pending; no printer has been modified during this port.
+
 **multiACE 2.00 is not compatible with this calibration mod as supplied.**
 Enabling it mounts its own `extruder.py`, removes independent-save support and
 uses a different offset frame. This branch blocks that combined build instead
