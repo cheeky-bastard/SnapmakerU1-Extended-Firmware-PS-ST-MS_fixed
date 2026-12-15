@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Updated: 2026-12-14
+name: Assess combined firmware port to 2.2.0
+
+on:
+  push:
+    branches: ['2.2.0']
+    paths: ['.github/workflows/assess-combined-2.2.yaml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-review:
+    if: github.repository == 'cheeky-bastard/SnapmakerU1-Extended-Firmware-PS-ST-MS_fixed'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    env:
+      CI: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .github/dev
+          load: true
+          tags: snapmaker-u1-dev:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Load pinned stock variables
+        run: cat vars.mk >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: firmware/${{ env.FIRMWARE_FILE }}
+          key: calibration-firmware-${{ env.FIRMWARE_SHA256 }}
+      - name: Build tools and verify the stock container
+        run: |
+          ./dev.sh make tools
+          ./dev.sh make firmware
+          ./dev.sh make test
+          ./dev.sh make extract
+      - name: Download the pinned Paxx rolling image for source comparison
+        run: |
+          curl --fail --location --retry 4 --retry-all-errors \
+            'https://github.com/paxx12-snapmaker-u1/SnapmakerU1-Extended-Firmware/releases/download/rolling/U1_extended_2.2.0-paxx12-develop-1721d0f_upgrade.bin' \
+            -o firmware/paxx-2.2.0.bin
+          echo '3e3043d4ed14cc288807327b425aabcde4a8df0df055f363f5dbbd284d3f2ca0  firmware/paxx-2.2.0.bin' | sha256sum -c
+          ./dev.sh scripts/extract_squashfs.sh firmware/paxx-2.2.0.bin tmp/paxx-2.2.0
+      - name: Capture only sources and MCU payloads needed for compatibility review
+        run: |
+          ./dev.sh bash -euo pipefail -c '
+          mkdir -p assessment
+          for set in stock paxx; do
+            if [ "$set" = stock ]; then base=tmp/extracted-2.2.0; else base=tmp/paxx-2.2.0; fi
+            tar --exclude=.git --exclude=__pycache__ --exclude=*.pyc \
+              -C "$base/rootfs" -czf "assessment/$set-sources.tar.gz" \
+              home/lava/klipper home/lava/origin_printer_data/config home/lava/firmware_MCU
+            find "$base" -maxdepth 1 -type f ! -name "*.img" -print0 | \
+              tar --null -T - -czf "assessment/$set-container.tar.gz"
+          done
+          sha256sum assessment/*.tar.gz > assessment/SHA256SUMS
+          git rev-parse HEAD > assessment/assessment-source.txt
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: combined-2.2-source-review
+          path: assessment/
+          if-no-files-found: error
+          retention-days: 7
