@@ -46,9 +46,9 @@ jobs:
         run: |
           curl --fail --location --retry 4 --retry-all-errors \
             'https://github.com/paxx12-snapmaker-u1/SnapmakerU1-Extended-Firmware/releases/download/rolling/U1_extended_2.2.0-paxx12-develop-1721d0f_upgrade.bin' \
-            -o firmware/paxx-2.2.0.bin
-          echo '3e3043d4ed14cc288807327b425aabcde4a8df0df055f363f5dbbd284d3f2ca0  firmware/paxx-2.2.0.bin' | sha256sum -c
-          ./dev.sh scripts/extract_squashfs.sh firmware/paxx-2.2.0.bin tmp/paxx-2.2.0
+            -o paxx-2.2.0-review.bin
+          echo '3e3043d4ed14cc288807327b425aabcde4a8df0df055f363f5dbbd284d3f2ca0  paxx-2.2.0-review.bin' | sha256sum -c
+          ./dev.sh scripts/extract_squashfs.sh paxx-2.2.0-review.bin tmp/paxx-2.2.0
       - name: Capture only sources and MCU payloads needed for compatibility review
         run: |
           ./dev.sh bash -euo pipefail -c '
