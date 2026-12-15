@@ -1,4 +1,4 @@
-# Snapmaker U1 Extended Firmware â€” calibration package 2.2.0
+# Snapmaker U1 Extended Firmware — calibration package 2.2.0
 
 **Package: 0.2.0-dev1 | Updated: 2026-12-14 | Status: experimental port**
 
@@ -10,7 +10,7 @@ The existing [`develop` branch](https://github.com/cheeky-bastard/SnapmakerU1-Ex
 **Snapmaker's stock motor compensation is retained.** This branch does not
 install Justin's phase implementation, rebuild MCU binaries, bundle
 `71_phase.cfg`, or add `PHASE_CALIBRATE_XY`. Use the stock touchscreen's
-**Settings â†’ Device Calibration â†’ Motor Vibration Compensation** routine.
+**Settings → Device Calibration → Motor Vibration Compensation** routine.
 
 ## Features
 

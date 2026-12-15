@@ -1,31 +1,38 @@
-> **2.2.0 branch addendum — 2026-12-14:** use packaged CFG **0.1.2**.
-> Its advanced ring-probe wrapper suspends/restores stock Snapmaker motor
-> compensation; its save and manual confirmation workflow remains as below.
-> Check customized surviving CFGs against the `.default` copy. Earlier test
-> evidence and firmware references below belong to the earlier package.
-> Complete the separate [2.2 acceptance procedure](combined_package.md).
-
 ---
-title: Single-Tool Calibration Work Instructions
+title: Single-tool calibration work instructions
 ---
 
-# Single-Tool Calibration Work Instructions
+# Single-tool calibration work instructions
 
-**Package: 0.1.0-dev4 | Native: 0.2.0-dev1 | CFG: 0.1.1 | Updated: 2026-11-30**
+**Package: 0.2.0-dev1 | Native: 0.2.1-dev1 | CFG: 0.1.2 | Updated: 2026-12-14**
 
-Reused from our [maintained calibration project's work instructions](https://github.com/cheeky-bastard/Snapmaker-U1-Single-Tool-Calibration/blob/a8efd8f02ccc2911a2eb7ca5d3b09b59837d28a8/docs/work-instructions.md), with historical multi-version release sections omitted and companion links resolved. Runtime macros and native calibration patches are unchanged.
+Adapted from the project's [earlier work instructions](https://github.com/cheeky-bastard/Snapmaker-U1-Single-Tool-Calibration/blob/a8efd8f02ccc2911a2eb7ca5d3b09b59837d28a8/docs/work-instructions.md).
+The button and manual confirmation workflow is retained. On 2.2 the macros use
+the stock advanced probe wrapper to suspend and restore Snapmaker motor
+compensation. No Justin phase configuration is installed.
 
-For this combined 2.0 firmware, read [combined installation/testing](combined_package.md) and [Justin's phase-stepping guide with bundled-config setup](phase_stepping.md) as well. During initial acceptance, test calibration with phase stepping off first, then test the interaction after following Justin's enablement checks. Use [this repository's builds](https://github.com/cheeky-bastard/SnapmakerU1-Extended-Firmware-PS-ST-MS_fixed/releases) for the combined image.
+Read [installation and acceptance](combined_package.md) and
+[stock motor compensation](phase_stepping.md) before use. Earlier calibration
+results establish the project's history, not acceptance of this 2.2 image.
 
 ## Mainsail macro group
 
-These names are clickable macro buttons. Open **Interface Settings â†’ Macros**, choose **Management: Expert â†’ Add Group**, name it **Tool Calibration**, add `CALIBRATE_TOOL_0`, `CALIBRATE_TOOL_1`, `CALIBRATE_TOOL_2`, `CALIBRATE_TOOL_3`, `CLEAN_AND_VALIDATE_OFFSETS`, `OFFSET_CONTINUE` and `OFFSET_ABORT`, and enable **Standby** visibility. Fluidd exposes the same macros; the T0 warning supports both web UIs.
+These names are clickable macro buttons. Open **Interface Settings Ã¢â€ â€™ Macros**, choose **Management: Expert Ã¢â€ â€™ Add Group**, name it **Tool Calibration**, add `CALIBRATE_TOOL_0`, `CALIBRATE_TOOL_1`, `CALIBRATE_TOOL_2`, `CALIBRATE_TOOL_3`, `CLEAN_AND_VALIDATE_OFFSETS`, `OFFSET_CONTINUE` and `OFFSET_ABORT`, and enable **Standby** visibility. Fluidd exposes the same macros; the T0 warning supports both web UIs.
 
 ## Before starting
 
-For troubleshooting, report the project version/date printed at the top of `70_tool_offsets.cfg`, the installed native profile/version, and your firmware build. The PR760 native candidate is version `0.2.0-dev1` and reuses the shared version `0.1.1` CFG; different artifact versions are expected. The profile/package manifests provide exact file hashes. Copies from the original live test may predate these version banners.
+For troubleshooting, report the version/date at the top of
+`70_tool_offsets.cfg`, the firmware version and `build-info.txt` source commit.
+This branch uses native revision **0.2.1-dev1** and CFG **0.1.2**. Exact native,
+macro and stock-motion hashes are in `combined-source-lock.json` and the packed
+image's `verification.json`.
 
-After a firmware update, check native support before using the calibration buttons: the CFG can survive while the required Python changes are replaced. A restart clears an optional backup acknowledgement; default button use does not require it. See [Firmware compatibility](https://github.com/cheeky-bastard/Snapmaker-U1-Single-Tool-Calibration/blob/a8efd8f02ccc2911a2eb7ca5d3b09b59837d28a8/docs/firmware-compatibility.md) for the two distinct guards and recovery steps. The exact captured PR760 profile has completed the planned live acceptance; see [Validation](https://github.com/cheeky-bastard/Snapmaker-U1-Single-Tool-Calibration/blob/a8efd8f02ccc2911a2eb7ca5d3b09b59837d28a8/docs/validation.md) for the results and remaining limits.
+After a firmware update, confirm that native support and the current CFG are
+both present. A customized CFG may survive while the Python files are replaced;
+compare it with its `.default` copy. A restart clears an optional backup
+acknowledgement; default button use does not require that acknowledgement.
+The source/build checks are described in [the compatibility review](compatibility_2_2_0.md).
+They do not replace printer acceptance on this 2.2 base.
 
 Use a printer that is idle, with no paused print or active virtual-SD job. Clear the bed and tool-change area. Confirm that the calibration ring is accessible and the tools have suitable filament loaded for the stock wiping routine.
 
@@ -48,7 +55,7 @@ Verified recovery backups remain part of installation and agent-driven persisten
 | `OFFSET_ABORT` | Exit a pending macro cycle through the stock cleanup macro | Does not undo an earlier save |
 | `OFFSET_ARM_SAVE` | Optional acknowledgement for sites enabling `require_backup_arm` | No |
 
-Tool numbers are physical T0â€“T3. The workflow bypasses slicer tool mapping.
+Tool numbers are physical T0Ã¢â‚¬â€œT3. The workflow bypasses slicer tool mapping.
 
 ## Single-tool calibration
 
@@ -57,7 +64,7 @@ Tool numbers are physical T0â€“T3. The workflow bypasses slicer tool mappin
 3. Clean the nozzle presented to you. Press **OFFSET_CONTINUE** only after cleaning it.
 4. The cycle cools that nozzle and repeats cleaning for the selected tool. Clean it and press **OFFSET_CONTINUE**.
 5. When the console requests plate removal, remove the PEI plate and clear the ring. Press **OFFSET_CONTINUE** again.
-6. The cycle waits for the bed at 55 Â°C, checks plate absence, and probes reference then selected tool at 130 Â°C.
+6. The cycle waits for the bed at 55 Ã‚°C, checks plate absence, and probes reference then selected tool at 130 Ã‚°C.
 7. The selected correction is saved with the shared reference pinned. Runtime checks confirm that the other tools' applied offsets are preserved, then the cycle exits and turns off heaters.
 
 Read the console result. A successful result identifies the saved tool. A missing result, changed baseline, unsupported native capability, or correction over 2 mm per axis blocks saving. Inspect the cause before another attempt.
@@ -82,14 +89,14 @@ For a failure, inspect the tools named in the failing pairs and their reference 
 
 ## Temperatures and optional reference
 
-Cleaning defaults to 200 Â°C. Select a cleaning temperature suitable for the loaded filament:
+Cleaning defaults to 200 Ã‚°C. Select a cleaning temperature suitable for the loaded filament:
 
 ```gcode
 CALIBRATE_TOOL_2 HEAT_TEMP=210
 CLEAN_AND_VALIDATE_OFFSETS HEAT_TEMP=210 T2_TEMP=220
 ```
 
-Per-tool overrides are `T0_TEMP` through `T3_TEMP`. Accepted cleaning temperatures are from 170 Â°C to below 300 Â°C. Native soft-filament handling and nozzle-diameter input remain in use. Cooling/probing at 130 Â°C and the 55 Â°C bed target are fixed in this validated version.
+Per-tool overrides are `T0_TEMP` through `T3_TEMP`. Accepted cleaning temperatures are from 170 Ã‚°C to below 300 Ã‚°C. Native soft-filament handling and nozzle-diameter input remain in use. Cooling/probing at 130 Ã‚°C and the 55 Ã‚°C bed target are fixed in this packaged revision.
 
 An unchanged alternative physical reference can be selected from the console:
 
@@ -101,7 +108,7 @@ The reference must differ from the target. This does not enable T0 single calibr
 
 ## Abort, completion, and status
 
-At a manual-cleaning or plate-confirmation wait, **OFFSET_ABORT** exits and shuts down heaters. This path was live tested during manual cleaning. It is not a guaranteed immediate interrupt of queued probing or motion, and it does not roll back a correction already saved.
+At a manual-cleaning or plate-confirmation wait, **OFFSET_ABORT** exits and shuts down heaters. This path was tested on the earlier firmware; repeat it for 2.2 acceptance. It is not a guaranteed immediate interrupt of queued probing or motion, and it does not roll back a correction already saved.
 
 While idle, the console command `_SM_OFFSET_STATE` prints the macro's stage and last report. After a normal macro completion, verify idle state and zero heater targets.
 
