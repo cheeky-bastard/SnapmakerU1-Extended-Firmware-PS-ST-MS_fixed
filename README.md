@@ -1,16 +1,16 @@
-# Snapmaker U1 Extended Firmware — calibration package 2.2.0
+# Snapmaker U1 Extended Firmware â€” calibration package 2.2.0
 
 **Package: 0.2.0-dev1 | Updated: 2026-12-14 | Status: experimental port**
 
 This `2.2.0` branch combines Paxx Extended Firmware with independent tool
 calibration and the mixed-nozzle print-start fix. It starts from Paxx
 `1721d0f95fc73fccba9a3cbe8dbccb5b8fd2924d` and stock **2.2.0.262 beta**.
-The existing [`develop` branch](../../tree/develop) and its 2.0 releases stay separate.
+The existing [`develop` branch](https://github.com/cheeky-bastard/SnapmakerU1-Extended-Firmware-PS-ST-MS_fixed/tree/develop) and its 2.0 releases stay separate.
 
 **Snapmaker's stock motor compensation is retained.** This branch does not
 install Justin's phase implementation, rebuild MCU binaries, bundle
 `71_phase.cfg`, or add `PHASE_CALIBRATE_XY`. Use the stock touchscreen's
-**Settings → Device Calibration → Motor Vibration Compensation** routine.
+**Settings â†’ Device Calibration â†’ Motor Vibration Compensation** routine.
 
 ## Features
 
@@ -40,7 +40,7 @@ probe wrapper to suspend and restore motor compensation around probing.
 | `U1_extended-AFC-STC-MS_2.2.0_upgrade.bin` | Same, with the pinned optional AFC add-on and normal reboot persistence |
 
 Builds and verification records are available from the successful runs of
-[the 2.2 workflow](../../actions/workflows/combined-firmware-2.2.yaml?query=branch%3A2.2.0).
+[the 2.2 workflow](https://github.com/cheeky-bastard/SnapmakerU1-Extended-Firmware-PS-ST-MS_fixed/actions/workflows/combined-firmware.yaml?query=branch%3A2.2.0).
 An image passing CI still needs printer acceptance. Read the
 [installation and acceptance procedure](docs/combined_package.md) first.
 
