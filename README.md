@@ -73,6 +73,16 @@ The exact unmodified calibration CFG 0.1.1 is refreshed to 0.1.2. Customized
 calibration CFGs survive and receive a `.default` copy; compare and update them
 before testing. Keep a verified backup and the previous working firmware for rollback.
 
+## Proposal for native Snapmaker software
+
+The [plain-language proposal](docs/snapmaker-proposal.md) explains selective
+tool calibration and clean/verify behavior. The
+[engineering and coding-agent brief](docs/snapmaker-implementation-brief.md)
+specifies the offset/persistence contracts, UI integration and acceptance work.
+A separate [nozzle-size issue report](docs/snapmaker-nozzle-size-fix.md)
+distinguishes our current workaround from the preferred native mapped validator.
+These are prepared for review; no submission to Snapmaker is made by this repository.
+
 ## Maintenance and attribution
 
 See [the source lock](combined-source-lock.json), [changed files](docs/combined_changes.md)
